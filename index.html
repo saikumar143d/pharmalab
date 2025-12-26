@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma Training Library</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <!-- Babel CDN for JSX -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // Custom Icon Components to avoid CDN dependency issues
+        const IconPill = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        );
+        const IconMenu = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        );
+        const IconCheck = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        );
+        const IconSearch = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        );
+        const IconBook = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        );
+        const IconLayers = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        );
+
+        const daysCount = 26;
+
+        const drugData = [
+          // DAY 0: INTRODUCTION
+          { id: 'D0-1', day: 0, type: 'Intro', term: 'COMPANY INTRODUCTION', detail: 'Overview of company history, mission, and organizational structure.' },
+          { id: 'D0-2', day: 0, type: 'Intro', term: 'ENGLISH READING SKILLS', detail: 'Focus on pronunciation of drug names and medical terminology.' },
+          { id: 'D0-3', day: 0, type: 'Intro', term: 'LMS APP USAGE', detail: 'Learning Management System for training and course tracking.' },
+          { id: 'D0-4', day: 0, type: 'Intro', term: 'HRMS APP USAGE', detail: 'Human Resource Management System for attendance and payroll.' },
+
+          // DAY 1: DOCTORS
+          { id: 1, day: 1, type: 'Doctor', term: 'CARDIOLOGIST', detail: 'TREATING DISEASES OF THE HEART & BLOOD VESSELS' },
+          { id: 2, day: 1, type: 'Doctor', term: 'PULMONOLOGIST', detail: 'TREATING THE ORGANS IN THE CHEST (CHEST SPECIALIST)' },
+          { id: 3, day: 1, type: 'Doctor', term: 'COSMETOLOGIST', detail: 'BEAUTY SPECIALIST' },
+          { id: 4, day: 1, type: 'Doctor', term: 'DENTIST', detail: 'TREATING THE DENTAL (TEETH) PROBLEMS' },
+          { id: 5, day: 1, type: 'Doctor', term: 'DERMATOLOGIST', detail: 'TREATS SKIN DISEASES (SKIN, SCALP, HAIR, & NAILS)' },
+          { id: 6, day: 1, type: 'Doctor', term: 'ENT SPECIALIST', detail: 'TREATS THE EARS, NOSE, & THROAT' },
+          { id: 7, day: 1, type: 'Doctor', term: 'GASTROENTEROLOGIST', detail: 'TREATS STOMACH DISORDERS' },
+          { id: 8, day: 1, type: 'Doctor', term: 'GENERAL PHYSICIAN', detail: 'TREATS ACUTE & CHRONIC ILLNESSES AND HEALTH EDUCATION' },
+          { id: 9, day: 1, type: 'Doctor', term: 'GYNAECOLOGIST', detail: 'TREATS WOMEN DURING PREGNANCY AND CHILDBIRTH' },
+          { id: 10, day: 1, type: 'Doctor', term: 'IVF SPECIALIST', detail: 'ASSISTS COUPLES/INDIVIDUALS WHO WANT TO BECOME PARENTS (IN GLASS)' },
+          { id: 11, day: 1, type: 'Doctor', term: 'NEUROLOGIST', detail: 'TREATS DISEASES AND DISORDERS OF THE NERVOUS SYSTEM' },
+          { id: 12, day: 1, type: 'Doctor', term: 'ONCOLOGIST', detail: 'SPECIALIZES IN TREATING PEOPLE WITH CANCER' },
+          { id: 13, day: 1, type: 'Doctor', term: 'NEPHROLOGIST', detail: 'TREATS KIDNEY DISEASES' },
+          { id: 14, day: 1, type: 'Doctor', term: 'OPTHALMOLOGIST', detail: 'SPECIALIZES IN PREVENTION OF EYE DISEASES AND INJURY' },
+          { id: 15, day: 1, type: 'Doctor', term: 'ORTHOPEDIC', detail: 'TREATING ON INJURIES AND DISEASES OF THE MUSCULOSKELETAL SYSTEM' },
+          { id: 16, day: 1, type: 'Doctor', term: 'PEDIATRICIAN', detail: 'SPECIALIZES IN CHILDREN (FROM BIRTH UP TO 18 YEARS)' },
+          { id: 17, day: 1, type: 'Doctor', term: 'PHYSIOTHERAPIST', detail: 'HELPS AFFECTED BY INJURY THROUGH MOVEMENT, EXERCISE, THERAPY' },
+          { id: 18, day: 1, type: 'Doctor', term: 'PSYCHIATRIST', detail: 'SPECIALIZES IN DIAGNOSIS AND TREATMENT OF MENTAL DISORDERS' },
+          { id: 19, day: 1, type: 'Doctor', term: 'RHEUMATOLOGIST', detail: 'TREATS ARTHRITIS, AUTOIMMUNE DISEASES, JOINT PAIN' },
+          { id: 20, day: 1, type: 'Doctor', term: 'ENDOSCOPIST', detail: 'DIAGNOSES ON THE INTESTINAL DISEASE' },
+          { id: 21, day: 1, type: 'Doctor', term: 'HAEMATOLOGIST', detail: 'TREATS THE BLOOD-FORMING ORGANS AND BLOOD DISEASES' },
+          { id: 22, day: 1, type: 'Doctor', term: 'RADIOLOGIST', detail: 'DIAGNOSING VIA X-RAYS, CT, MRI, PET & ULTRASOUND' },
+          { id: 23, day: 1, type: 'Doctor', term: 'PATHOLOGIST/MICROBIOLOGIST', detail: 'DIAGNOSES CHANGES IN TISSUES & BODY FLUIDS' },
+          { id: 24, day: 1, type: 'Doctor', term: 'SEX SPECIALIST', detail: 'SPECIALIST IN TREATING SEXUAL PROBLEMS AND COUNSELLING' },
+
+          // DAY 1: TERMINOLOGY
+          { id: 25, day: 1, type: 'Terminology', term: 'ANTI', detail: 'REDUCING' },
+          { id: 26, day: 1, type: 'Terminology', term: 'ACHE', detail: 'PAIN' },
+          { id: 27, day: 1, type: 'Terminology', term: 'ANALGESIC', detail: 'PAIN KILLER' },
+          { id: 28, day: 1, type: 'Terminology', term: 'PYRETIC', detail: 'FEVER' },
+          { id: 29, day: 1, type: 'Terminology', term: 'SPASMODIC', detail: 'STOMACH PAIN' },
+          { id: 30, day: 1, type: 'Terminology', term: 'ANTI INFLAMATORY', detail: 'SWELLING & PAIN REDUCING' },
+          { id: 31, day: 1, type: 'Terminology', term: 'ANTACID', detail: 'ACIDITY REDUCING' },
+          { id: 32, day: 1, type: 'Terminology', term: 'ANTI TUSSIVE', detail: 'COUGH REDUCING' },
+          { id: 33, day: 1, type: 'Terminology', term: 'ANTI COLD', detail: 'COLD REDUCING' },
+          { id: 34, day: 1, type: 'Terminology', term: 'ANTI EMETIC', detail: 'VOMITING REDUCING' },
+          { id: 35, day: 1, type: 'Terminology', term: 'ANTI DIARRHOEAL', detail: 'MOTIONS REDUCING' },
+          { id: 48, day: 1, type: 'Terminology', term: 'INSOMNIA', detail: 'SLEEPLESSNESS' },
+
+          // DAY 2: ABBREVIATIONS
+          { id: 50, day: 2, type: 'Abbr', term: 'TAB', detail: 'TABLETS' },
+          { id: 51, day: 2, type: 'Abbr', term: 'D.T', detail: 'DISPERSIBLE TABLETS' },
+          { id: 52, day: 2, type: 'Abbr', term: 'MD', detail: 'MOUTH DISSOLVING' },
+          { id: 54, day: 2, type: 'Abbr', term: 'CAP', detail: 'CAPSULES' },
+          { id: 55, day: 2, type: 'Abbr', term: 'SYP', detail: 'SYRUP' },
+          { id: 66, day: 2, type: 'Abbr', term: 'INJ', detail: 'INJECTIONS' },
+          { id: 76, day: 2, type: 'Abbr', term: 'A.F', detail: 'AFTER FOOD' },
+          { id: 78, day: 2, type: 'Abbr', term: 'O.D', detail: 'ONCE DAILY' },
+          { id: 79, day: 2, type: 'Abbr', term: 'B.I.D / B.D', detail: 'TWICE DAILY' },
+          { id: 82, day: 2, type: 'Abbr', term: 'H.S', detail: 'AT BED TIME' },
+          { id: 84, day: 2, type: 'Abbr', term: 'S.O.S', detail: 'IF NECESSARY' },
+          { id: 97, day: 2, type: 'Abbr', term: 'BP', detail: 'BLOOD PRESSURE' },
+
+          // DAY 4: OTC
+          { id: 105, day: 4, type: 'OTC', term: 'ANALGESIC', detail: 'CROCIN PAIN RELIEF, DART, DISPRIN, SARIDON' },
+          { id: 107, day: 4, type: 'OTC', term: 'ANTI COLD', detail: 'COLDACT, FEBREX PLUS, SINAREST, WIKORYL' },
+          { id: 114, day: 4, type: 'OTC', term: 'MULTIVITAMINS', detail: 'A TO Z NS, REVITAL H, SUPRADYN, ZINCOVIT' },
+          { id: 121, day: 4, type: 'OTC', term: 'ANTI FUNGALS', detail: 'CANDID, CANDID B, ZOLE F' },
+          { id: 125, day: 4, type: 'OTC', term: 'ORS', detail: 'ELECTRAL, ELECTRORITE, WALYTE, ORS L' },
+
+          // DAY 5-6: NSAIDs
+          { id: 130, day: 5, type: 'NSAID', term: 'ACECLOFENAC', detail: 'ACECLO & SR, HIFENAC & SR, ZERODOL & CR' },
+          { id: 135, day: 5, type: 'NSAID', term: 'DICLOFENAC SODIUM', detail: 'DICLORITE, VOVERAN, DYNAPAR' },
+          { id: 145, day: 6, type: 'NSAID', term: 'PARACETAMOL', detail: 'CALPOL, CROCIN, DOLO, PYRIGESIC' },
+          { id: 150, day: 6, type: 'NSAID Combo', term: 'ACECLO + PCM', detail: 'ACECLO PLUS, HIFENAC P, ZERODOL P' },
+          { id: 153, day: 6, type: 'NSAID Combo', term: 'IBUPROFEN + PCM', detail: 'COMBIFLAM, FLEXON, IBUGESIC PLUS' },
+
+          // DAY 7-9: ANTIDIABETICS
+          { id: 163, day: 7, type: 'Diabetes', term: 'GLICLAZIDE', detail: 'DIAMICRON, RECLIDE, GLIZID, GLYCINORM' },
+          { id: 166, day: 7, type: 'Diabetes', term: 'METFORMIN', detail: 'GLYCOMET, MELMET, GLYCIPHAGE, METSMALL' },
+          { id: 172, day: 8, type: 'Diabetes', term: 'TENELIGLIPTIN', detail: 'TENDIA, TENGLYN, ZITEN' },
+          { id: 180, day: 9, type: 'Diabetes', term: 'GLIMIPERIDE + METFORMIN', detail: 'AMRYL M, ZORYL M, GLYCOMET GP' },
+
+          // DAY 10-11: GIT
+          { id: 190, day: 10, type: 'GIT', term: 'RANITIDINE', detail: 'HISTAC, RANTAC, ZINETAC, ACILOC' },
+          { id: 194, day: 10, type: 'GIT', term: 'PANTOPRAZOLE', detail: 'PANTOP, PAN, PANTOCID' },
+          { id: 197, day: 10, type: 'GIT', term: 'ONDENSETRON', detail: 'EMESET, ONDEM, VOMIKIND' },
+          { id: 212, day: 11, type: 'GIT', term: 'PANTOP + DOMPERIDONE', detail: 'PAND, PANTOP DSR, PANTOCID DSR' },
+
+          // DAY 13-17: CVS
+          { id: 218, day: 13, type: 'CVS', term: 'ATENOLOL', detail: 'ATEN, TENORMIN, BETACARD' },
+          { id: 226, day: 14, type: 'CVS', term: 'AMLODIPINE', detail: 'AMLODAC, AMLOKIND, AMLONG, STAMLO' },
+          { id: 237, day: 15, type: 'CVS', term: 'TELMISARTAN', detail: 'TELMA, TELMIKIND, TELVAS, SARTEL' },
+          { id: 261, day: 16, type: 'CVS', term: 'ASPIRIN', detail: 'ECOSPRIN, LOPRIN' },
+          { id: 266, day: 16, type: 'CVS', term: 'ATORVASTATIN', detail: 'AZTOR, STATOR, ATORVA' },
+          { id: 275, day: 17, type: 'CVS', term: 'TELMI + AMLO', detail: 'TAZLOC AM, TELVAS AM, TELMA AM' },
+
+          // DAY 18-19: ANTIBIOTICS
+          { id: 286, day: 18, type: 'Antibiotic', term: 'AMOXYCILLIN', detail: 'AMOXYRITE, MOX, NOVAMOX' },
+          { id: 295, day: 18, type: 'Antibiotic', term: 'CEFIXIME', detail: 'MAHACEF, CEFTAS, TAXIM O, ZIFI' },
+          { id: 299, day: 18, type: 'Antibiotic', term: 'AZITHROMYCIN', detail: 'AZITHRAL, AZEE' },
+          { id: 315, day: 19, type: 'Antibiotic', term: 'AMOX + CLAV', detail: 'AUGMENTIN DUO, CLAVAM, MOXIKIND CV' },
+
+          // DAY 20-21: CNS
+          { id: 324, day: 20, type: 'CNS', term: 'ALPRAZOLAM', detail: 'ALPRAX, ALZOLAM, RESTYL' },
+          { id: 335, day: 21, type: 'CNS', term: 'CLONAZEPAM', detail: 'CLONOTRIL, RIVOTRIL, ZAPIZ' },
+          { id: 355, day: 21, type: 'CNS', term: 'ESCIT + CLONA', detail: 'NEXITO FORTE, REXIPRA PLUS' },
+
+          // DAY 22: RESPIRATORY
+          { id: 370, day: 22, type: 'Respiratory', term: 'CETRIZINE', detail: 'ALDAY, ALERID, CETZINE' },
+          { id: 381, day: 22, type: 'Respiratory', term: 'MONTAIR LC', detail: 'MONTELUKAST + LEVO CETRIZINE' },
+
+          // DAY 23: GYNAE
+          { id: 386, day: 23, type: 'Gynae', term: 'LEVONORGESTREL', detail: 'I PILL, M PILL, UNWANTED 72' },
+
+          // EVALUATIONS
+          { id: 'EV-1', day: 24, type: 'Eval', term: 'SYSTEM PRACTICE (POS)', detail: 'Trainer Evaluation for System Practice (POS) - Live Zoom Class.' },
+          { id: 'EV-2', day: 25, type: 'Eval', term: 'SYSTEM PRACTICE II', detail: 'Trainer Evaluation for System Practice (POS) - Live Zoom Class.' },
+          { id: 'EV-3', day: 26, type: 'Eval', term: 'CERTIFICATION', detail: 'SOP Process Practice & Final Certification Exam in LMS App.' },
+        ];
+
+        const categories = ["All", "Doctor", "Terminology", "Abbr", "OTC", "NSAID", "Diabetes", "GIT", "CVS", "Antibiotic", "CNS", "Respiratory", "Gynae", "Eval", "Intro"];
+
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('daily'); 
+          const [selectedDay, setSelectedDay] = useState(1);
+          const [selectedCategory, setSelectedCategory] = useState('All');
+          const [searchQuery, setSearchQuery] = useState('');
+          const [completedDays, setCompletedDays] = useState(new Set());
+          const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+          const filteredItems = useMemo(() => {
+            return drugData.filter(item => {
+              const matchesSearch = item.term.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    item.detail.toLowerCase().includes(searchQuery.toLowerCase());
+              const matchesCategory = selectedCategory === 'All' || item.type === selectedCategory;
+              return matchesSearch && matchesCategory;
+            });
+          }, [searchQuery, selectedCategory]);
+
+          const dailyItems = useMemo(() => {
+            return drugData.filter(item => item.day === selectedDay);
+          }, [selectedDay]);
+
+          const toggleDayComplete = (day) => {
+            setCompletedDays(prev => {
+              const next = new Set(prev);
+              if (next.has(day)) next.delete(day);
+              else next.add(day);
+              return next;
+            });
+          };
+
+          const progress = Math.round((completedDays.size / (daysCount + 1)) * 100);
+
+          return (
+            <div className="min-h-screen bg-white flex flex-col font-sans text-slate-900 overflow-hidden">
+              <header className="px-5 h-16 flex items-center justify-between border-b border-slate-100 bg-white/80 backdrop-blur-xl sticky top-0 z-40">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                    <IconPill />
+                  </div>
+                  <h1 className="text-base font-bold tracking-tight">PharmaLab</h1>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex flex-col items-end">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Progress</span>
+                    <span className="text-[10px] font-black text-black">{progress}%</span>
+                  </div>
+                  <button onClick={() => setIsSidebarOpen(true)} className="p-2 hover:bg-slate-50 rounded-full transition">
+                    <IconMenu />
+                  </button>
+                </div>
+              </header>
+
+              <main className="flex-1 overflow-y-auto pb-24 scroll-smooth">
+                <div className="max-w-xl mx-auto px-5 py-6">
+                  {activeTab === 'daily' ? (
+                    <div className="space-y-6">
+                      <div className="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
+                        {Array.from({ length: daysCount + 1 }).map((_, i) => (
+                          <button key={i} onClick={() => setSelectedDay(i)}
+                            className={`h-12 w-12 rounded-2xl flex-shrink-0 flex items-center justify-center font-bold text-xs transition-all border
+                              ${selectedDay === i ? 'bg-black text-white border-black scale-110 shadow-lg' : completedDays.has(i) ? 'bg-green-50 text-green-600 border-green-100' : 'bg-white text-slate-400 border-slate-100'}`}>
+                            {i}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="py-2">
+                        <span className="text-[11px] font-black text-indigo-500 uppercase tracking-widest">Training Session</span>
+                        <h2 className="text-4xl font-black tracking-tighter">Day {selectedDay}</h2>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4">
+                        {dailyItems.length > 0 ? dailyItems.map((item, idx) => (
+                          <div key={item.id} className="p-6 rounded-3xl bg-slate-50/50 border border-slate-100 hover:border-black hover:bg-white transition-all duration-300">
+                            <div className="flex items-start gap-4">
+                              <div className="text-[10px] font-black text-slate-300">{idx + 1}</div>
+                              <div className="flex-1">
+                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-2 py-0.5 bg-white rounded border border-slate-100">{item.type}</span>
+                                <h3 className="text-xl font-bold text-slate-900 mt-1 mb-2">{item.term}</h3>
+                                <p className="text-sm text-slate-500 font-medium leading-relaxed">{item.detail}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )) : (
+                          <div className="p-12 text-center bg-slate-50 rounded-[3rem] border border-dashed border-slate-200 text-slate-400">
+                             Training Activities Day
+                          </div>
+                        )}
+                      </div>
+                      <button onClick={() => toggleDayComplete(selectedDay)}
+                        className={`w-full py-5 rounded-3xl font-black text-sm tracking-widest transition-all ${completedDays.has(selectedDay) ? 'bg-green-500 text-white shadow-xl' : 'bg-black text-white shadow-xl'}`}>
+                        {completedDays.has(selectedDay) ? 'MODULE COMPLETED' : 'MARK AS LEARNED'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      <div className="relative">
+                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><IconSearch /></div>
+                        <input type="text" placeholder="Quick lookup..." className="w-full pl-11 pr-4 py-4 bg-slate-100 border-none rounded-2xl focus:ring-2 focus:ring-black outline-none font-medium text-sm" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                      </div>
+                      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                        {categories.map(cat => (
+                          <button key={cat} onClick={() => setSelectedCategory(cat)} className={`px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap transition-all border ${selectedCategory === cat ? 'bg-black text-white' : 'bg-white text-slate-400 border-slate-100'}`}>{cat.toUpperCase()}</button>
+                        ))}
+                      </div>
+                      <div className="space-y-3">
+                        {filteredItems.map(item => (
+                          <div key={item.id} className="p-4 bg-white border border-slate-100 rounded-2xl flex items-center justify-between hover:border-black transition-colors">
+                            <div className="flex-1 pr-4">
+                              <h4 className="font-bold text-slate-900">{item.term}</h4>
+                              <p className="text-[10px] text-slate-400 font-bold uppercase truncate">{item.detail}</p>
+                            </div>
+                            <span className="text-[8px] font-black text-indigo-400 bg-indigo-50 px-1.5 py-0.5 rounded">D{item.day}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </main>
+
+              <footer className="h-20 bg-white/90 backdrop-blur-2xl border-t border-slate-100 fixed bottom-0 left-0 right-0 z-40 px-8 flex items-center justify-center">
+                <div className="flex items-center justify-around w-full max-w-md bg-slate-50 p-1.5 rounded-[2rem] border border-slate-200">
+                  <button onClick={() => setActiveTab('daily')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl transition-all ${activeTab === 'daily' ? 'bg-white text-black shadow-sm font-bold' : 'text-slate-400'}`}>
+                    <IconBook /><span className="text-[10px] font-black uppercase tracking-widest">Learn</span>
+                  </button>
+                  <button onClick={() => setActiveTab('total')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl transition-all ${activeTab === 'total' ? 'bg-white text-black shadow-sm font-bold' : 'text-slate-400'}`}>
+                    <IconLayers /><span className="text-[10px] font-black uppercase tracking-widest">Browse</span>
+                  </button>
+                </div>
+              </footer>
+
+              {isSidebarOpen && (
+                <div className="fixed inset-0 z-50">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)}></div>
+                  <div className="absolute inset-y-0 right-0 w-[280px] bg-white shadow-2xl p-6 flex flex-col">
+                    <div className="flex items-center justify-between mb-8">
+                      <span className="text-xs font-black uppercase tracking-widest">Syllabus</span>
+                      <button onClick={() => setIsSidebarOpen(false)} className="p-2 bg-slate-100 rounded-full">X</button>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 flex-1 overflow-y-auto">
+                      {Array.from({ length: daysCount + 1 }).map((_, i) => (
+                        <button key={i} onClick={() => { setSelectedDay(i); setActiveTab('daily'); setIsSidebarOpen(false); }} className={`aspect-square rounded-xl text-[10px] font-black border ${selectedDay === i ? 'bg-black text-white' : 'bg-white text-slate-400 border-slate-100'}`}>{i}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
